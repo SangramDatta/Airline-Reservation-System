@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flights - DreamSky Airlines</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 0; padding: 0; background: linear-gradient(to bottom, #16498C, #0072C6); }
+        header { background: #0093DD; padding: 20px; color: white; text-align: center; }
+        header h1 { margin: 0; }
+        h2 {color: #F2B705; }
+        nav ul { list-style: none; text-align: center; padding: 10px 0; }
+        nav ul li { display: inline; margin: 0 15px; }
+        nav ul li a { color: white; text-decoration: none; font-size: 18px; }
+        .search-container { padding: 40px 10%; text-align: center; }
+        .search-container input, .search-container select { padding: 10px; margin: 10px; width: 200px; }
+        .search-container button { padding: 10px 20px; background-color: #007bb5; color: white; border: none; cursor: pointer; }
+        .search-container button:hover { background-color: #005f87; }
+        .flight-list { padding: 20px 10%; display: flex; flex-wrap: wrap; gap: 20px; justify-content: center; }
+        .flight-card { background-color: #fff; padding: 20px; border-radius: 10px; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1); width: 250px; text-align: center; }
+        .flight-card h3 { color: #005f87; margin: 0; }
+        .flight-card p { font-size: 1.1em; margin: 10px 0; }
+        .flight-card button { padding: 10px 20px; background-color: #007bb5; color: white; border: none; cursor: pointer; }
+        .flight-card button:hover { background-color: #005f87; }
+        footer { background: #0093DD; color: white; text-align: center; padding: 15px 0; }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>DreamSky Airlines </h1>
+        <nav>
+            <ul>
+                <li><a href="Main Home Page.html">Home</a></li>
+                <li><a href="explore.html">Explore</a></li>
+                <li><a href="contact.html">Contact</a></li>
+            </ul>
+        </nav>
+    </header>
+   
+
+    <div class="search-container">
+        <h2>Search for Flights</h2>
+        <form>
+            <input type="text" placeholder="From" id="from" required>
+            <input type="text" placeholder="To" id="to" required>
+
+            <select id="class" required>
+                <option value="">Select Class</option>
+                <option value="economy">Economy</option>
+                <option value="business">Business</option>
+                <option value="first">First Class</option>
+            </select>
+            <input type="date" id="date" required>
+            <button class="search-flight" type="submit">Search Flights</button>
+        </form>
+    </div>
+   
+    
+<div id="flight-list" class="flight-list">
+    <p id="flight-message" style="color: white;">
+        Loading flights from the database...
+    </p>
+</div>
+
+
+    <footer>
+        <p>&copy; 2026 DreamSky Airlines. All rights reserved.</p>
+    </footer>
+    
+    
+
+
+<script>
+const API_URL = "http://localhost:8080/api/flights";
+
+let allFlights = [];
+
+function getValue(flight, ...names) {
+    for (const name of names) {
+        if (flight[name] !== undefined && flight[name] !== null) {
+            return flight[name];
+        }
+    }
+    return "";
+}
+
+function showFlights(flights) {
+    const list = document.getElementById("flight-list");
+    const message = document.getElementById("flight-message");
+
+    list.replaceChildren();
+
+    if (!flights.length) {
+        message.textContent = "No matching flights found.";
+        list.appendChild(message);
+        return;
+    }
+
+    flights.forEach(flight => {
+        const id = getValue(flight, "flightId", "flight_id", "Flight_id");
+        const name = getValue(
+            flight, "flightname", "flightName", "flight_name", "Flight_name"
+        );
+        const departure = getValue(flight, "departure", "Departure");
+        const arrival = getValue(flight, "arrival", "Arrival");
+        const date = getValue(
+            flight, "dateOfFlight", "date_of_flight", "Date_of_Flight"
+        );
+        const duration = getValue(flight, "duration", "Duration");
+        const seat = getValue(flight, "seat", "SEAT");
+        const fare = getValue(flight, "fare", "Fare");
+
+        const card = document.createElement("div");
+        card.className = "flight-card";
+
+        const title = document.createElement("h3");
+        title.textContent = name || ("Flight " + id);
+        card.appendChild(title);
+
+        const details = [
+            "Flight ID: " + (id || "N/A"),
+            "From: " + (departure || "N/A"),
+            "To: " + (arrival || "N/A"),
+            "Date: " + (date || "N/A"),
+            "Duration: " + (duration || "N/A"),
+            "Class: " + (seat || "N/A"),
+            "Fare: " + (fare !== "" ? fare : "N/A")
+        ];
+
+        details.forEach(text => {
+            const p = document.createElement("p");
+            p.textContent = text;
+            card.appendChild(p);
+        });
+
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = "Book Now";
+
+        button.addEventListener("click", () => {
+            if (!id) {
+                alert("This flight has no flight ID.");
+                return;
+            }
+
+        
+            window.location.href =
+                "booking.html?flightId=" + encodeURIComponent(id);
+        });
+
+        card.appendChild(button);
+        list.appendChild(card);
+    });
+}
+
+async function loadFlights() {
+    const message = document.getElementById("flight-message");
+
+    try {
+        const response = await fetch(API_URL);
+
+        if (!response.ok) {
+            throw new Error("HTTP status " + response.status);
+        }
+
+        const data = await response.json();
+
+        if (!Array.isArray(data)) {
+            throw new Error("The API did not return a JSON array.");
+        }
+
+        allFlights = data;
+        showFlights(allFlights);
+    } catch (error) {
+        console.error("Unable to load flights:", error);
+        message.textContent =
+            "Could not load flights. Check that Spring Boot is running and that frontend access is allowed.";
+    }
+}
+
+document.querySelector(".search-container form")
+    .addEventListener("submit", function(event) {
+        event.preventDefault();
+
+        const from = document.getElementById("from").value
+            .trim().toLowerCase();
+        const to = document.getElementById("to").value
+            .trim().toLowerCase();
+        const travelDate = document.getElementById("date").value;
+        const travelClass = document.getElementById("class").value
+            .trim().toLowerCase();
+
+        const filtered = allFlights.filter(flight => {
+            const departure = String(
+                getValue(flight, "departure", "Departure")
+            ).toLowerCase();
+
+            const arrival = String(
+                getValue(flight, "arrival", "Arrival")
+            ).toLowerCase();
+
+            const date = String(
+                getValue(
+                    flight, "dateOfFlight", "date_of_flight", "Date_of_Flight"
+                )
+            ).substring(0, 10);
+
+            const seat = String(
+                getValue(flight, "seat", "SEAT")
+            ).toLowerCase();
+
+            return departure.includes(from) &&
+                arrival.includes(to) &&
+                (!travelDate || date === travelDate) &&
+                (!travelClass || seat === travelClass);
+        });
+
+        showFlights(filtered);
+    });
+
+loadFlights();
+</script>
+</body>
+</html>
+
+</body>
+</html>

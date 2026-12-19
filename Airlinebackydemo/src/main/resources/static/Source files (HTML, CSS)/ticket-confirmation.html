@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ticket Confirmation | DreamSky Airlines</title>
+    <style>
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            padding: 30px 15px;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #174d8b, #0875c9);
+            color: #174d8b
+        }
+
+        .ticket {
+            max-width: 850px;
+            margin: 30px auto;
+            padding: 30px;
+            background: white;
+            border-radius: 18px;
+            box-shadow: 0 8px 25px #0002
+        }
+
+        h1,
+        h2 {
+            text-align: center
+        }
+
+        h1 {
+            margin-top: 0
+        }
+
+        .success {
+            text-align: center;
+            color: #16803c;
+            font-weight: bold
+        }
+
+        .ticket-card {
+            margin: 20px 0;
+            padding: 18px;
+            border: 1px solid #d8e3ef;
+            border-top: 5px solid #f5b700;
+            border-radius: 12px
+        }
+
+        .ticket-card h3 {
+            margin-top: 0
+        }
+
+        .details {
+            margin: 18px 0;
+            border-top: 1px solid #ddd
+        }
+
+        .details p {
+            padding: 9px 0;
+            margin: 0;
+            border-bottom: 1px solid #eee;
+            overflow-wrap: anywhere
+        }
+
+        .label {
+            font-weight: bold
+        }
+
+        .actions {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 25px
+        }
+
+        button,
+        .link {
+            border: none;
+            border-radius: 8px;
+            padding: 12px 18px;
+            background: #f5b700;
+            color: #174d8b;
+            font-weight: bold;
+            cursor: pointer;
+            text-decoration: none
+        }
+
+        #message {
+            text-align: center;
+            overflow-wrap: anywhere
+        }
+
+        @media print {
+            body {
+                background: white;
+                padding: 0
+            }
+
+            .ticket {
+                box-shadow: none;
+                margin: 0;
+                max-width: none
+            }
+
+            .actions {
+                display: none
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <main class="ticket">
+        <h1>DreamSky Airlines</h1>
+        <h2>Ticket Confirmation</h2>
+        <p class="success">✓ Booking confirmed!</p>
+        <p id="message" role="status">Loading your ticket details...</p>
+        <section id="tickets"></section>
+        <div class="actions"><button type="button" onclick="window.print()">Print Tickets</button><a class="link"
+                href="my-bookings.html">My Bookings</a><a class="link" href="flights.html">Back to Flights</a></div>
+    </main>
+    <script>
+        const API = "http://localhost:8080/api", params = new URLSearchParams(location.search), rawIds = params.get("ticketIds"), singleId = params.get("ticketId"), ticketIds = rawIds ? rawIds.split(",").map(s => s.trim()).filter(Boolean) : (singleId ? [singleId] : []);
+        function get(obj, ...keys) { for (const k of keys) if (obj && obj[k] !== undefined && obj[k] !== null && obj[k] !== "") return obj[k];
+         return null }
+        function addRow(container, label, value) { const p = document.createElement("p"), strong = document.createElement("span"), span = document.createElement("span");
+         strong.className = "label"; 
+        strong.textContent = label + ": "; span.textContent = value === null || value === undefined || value === "" ? "Not available" : String(value); p.append(strong, span); container.appendChild(p) }
+        function formatFare(v) {
+            if (v === null || v === undefined || v === "") return "Not available";
+            const n = Number(v);
+             return Number.isFinite(n) ? "₹" + n.toLocaleString("en-IN") : String(v)
+        }
+        async function loadTickets() {
+            const message = document.getElementById("message"),
+            root = document.getElementById("tickets");
+            if (!ticketIds.length) { message.textContent = "Ticket ID is missing from the URL. You can check My Bookings."; 
+            return } 
+            try { const results = await Promise.all(ticketIds.map(async id => { const r = await fetch(`${API}/ticketbooking/${encodeURIComponent(id)}`);
+                 if (!r.ok) throw Error(`Ticket ${id} could not be loaded (HTTP ${r.status}).`); 
+                 return r.json() })); root.innerHTML = "";
+                  results.forEach((t, i) => { const card = document.createElement("article");
+                   card.className = "ticket-card"; 
+                   const heading = document.createElement("h3");
+                    heading.textContent = `Passenger ${i + 1} — Ticket ID ${get(t, "ticketId", "ticket_id") ?? ticketIds[i]}`; 
+                    card.appendChild(heading); const details = document.createElement("div"); details.className = "details";
+                     const first = get(t, "firstName", "first_name"), last = get(t, "lastName", "last_name");
+                      addRow(details, "Ticket ID", get(t, "ticketId", "ticket_id") ?? ticketIds[i]);
+                       addRow(details, "Customer ID", get(t, "customerId", "customer_id")); addRow(details, "Passenger", `${first ?? ""} ${last ?? ""}`.trim() || null); addRow(details, "Date of birth", get(t, "passengerDob", "passenger_dob"));
+                        addRow(details, "Passport number", get(t, "passportNo", "passport_no"));
+                         addRow(details, "Airline", get(t, "flightname", "flightName", "flight_name", "Flight_Name"));
+                          addRow(details, "Flight ID", get(t, "flightId", "flight_id")); 
+                          addRow(details, "Departure", get(t, "departure", "Departure"));
+                           addRow(details, "Arrival", get(t, "arrival", "Arrival"));
+                            addRow(details, "Seat", get(t, "seatNumber", "seat_number"));
+                             addRow(details, "Seat class", get(t, "seatClass", "seat_class")); 
+                             addRow(details, "Fare", formatFare(get(t, "fare", "Fare")));
+                              card.appendChild(details); root.appendChild(card) }); 
+                              message.textContent = `${results.length} ticket(s) loaded successfully.` } catch (e) { console.error(e); message.textContent = e.message }
+        } loadTickets();
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <title>DreamSky Airline| Login</title>
+    <style>
+        /* General Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(to bottom, #16498C, #0072C6);
+            background-repeat: no-repeat;
+            color: #ffffff;
+        }
+
+        /* Container */
+        .box {
+            width: 100%;
+            max-width: 420px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            box-shadow: 0px 10px 20px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        /* Header Branding */
+        .header {
+            background: #0093DD;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 1.8em;
+            font-weight: 600;
+            color: #ffffff;
+        }
+
+        /* Form Styles */
+        form {
+            padding: 30px 25px;
+        }
+
+        form h2 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #F2B705;
+            font-size: 1.6em;
+        }
+
+        .inputBox {
+            margin-top: 20px;
+            position: relative;
+        }
+
+        .inputBox input {
+            width: 100%;
+            padding: 10px 15px;
+            font-size: 1em;
+            border: none;
+            outline: none;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.8);
+            color: #16498C;
+            transition: all 0.3s;
+        }
+
+        .inputBox input:focus {
+            background: #ffffff;
+            border: 2px solid #16498C;
+        }
+
+        .inputBox span {
+            position: absolute;
+            top: 10px;
+            left: 15px;
+            color: #16498C;
+            font-size: 0.9em;
+            pointer-events: none;
+            transition: all 0.3s ease;
+        }
+
+        .inputBox input:focus+span,
+        .inputBox input:not(:placeholder-shown)+span {
+            top: -15px;
+            left: 10px;
+            color: #F2B705;
+            font-size: 0.8em;
+        }
+
+        /* Links */
+        .links {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 15px;
+        }
+
+        .links a {
+            color: #F2B705;
+            font-size: 0.9em;
+            text-decoration: none;
+        }
+
+        .links a:hover {
+            text-decoration: underline;
+        }
+
+        .register-link {
+            margin-top: 10px;
+            text-align: center;
+            color: #F4F4F4;
+        }
+
+        .register-link a {
+            color: #F2B705;
+            text-decoration: none;
+        }
+
+        .register-link a:hover {
+            text-decoration: underline;
+        }
+
+        /* Button */
+        input[type="submit"] {
+            width: 100%;
+            padding: 12px;
+            margin-top: 20px;
+            font-size: 1em;
+            font-weight: bold;
+            background-color: #F2B705;
+            color: #16498C;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease-in-out;
+        }
+
+        input[type="submit"]:hover {
+            background-color: #16498C;
+            color: #ffffff;
+        }
+
+        /* Error Message */
+        .error-message {
+            display: none;
+            text-align: center;
+            color: #FF5252;
+            margin-top: 10px;
+            font-size: 0.9em;
+        }
+
+        .error-message.visible {
+            display: block;
+        }
+
+        /* Responsive */
+        @media screen and (max-width: 480px) {
+            .box {
+                margin: 10px;
+            }
+
+            .header h1 {
+                font-size: 1.5em;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="box">
+        <div class="header">
+            <h1>DreamSky Airlines</h1>
+            <h2> Admin Page</h2>
+        </div>
+        <form id="adminLoginForm">
+            <h2> Admin Login</h2>
+
+            <div class="inputBox">
+                <input type="text" id="adminName" required placeholder=" ">
+                <span>Admin ID</span>
+            </div>
+
+            <div class="inputBox">
+                <input type="text" id="airlineName" required placeholder=" ">
+                <span>Airline Name</span>
+            </div>
+
+            <div class="inputBox">
+                <input type="text" id="adminUsername" required placeholder=" ">
+                <span>Username</span>
+            </div>
+
+            <div class="inputBox">
+                <input type="password" id="adminPassword" required placeholder=" ">
+                <span>Password</span>
+            </div>
+
+
+
+            <div class="links">
+                <a href="#">Forgot Password?</a>
+            </div>
+            <input type="submit" value="Login">
+            <div class="error-message" id="error-message">Invalid credentials! Please try again.</div>
+        </form>
+    </div>
+
+    
+<script>
+    const credentials = [
+        {
+            adminName: "faizan",
+            airlineName: "DreamSky Airlines",
+            username: "faizan",
+            password: "bluenet0"
+        },
+        {
+            adminName: "sufyan",
+            airlineName: "DreamSky Airlines",
+            username: "sufyan",
+            password: "googleit0"
+        },
+        {
+            adminName: "rehman",
+            airlineName: "DreamSky Airlines",
+            username: "rehman",
+            password: "megait0"
+        },
+        {
+            adminName: "459836",
+            airlineName: "Indigo",
+            username: "8965223",
+            password: "123456"
+        },
+        {
+            adminName: "8955632",
+            airlineName: "Air India",
+            username: "5698756",
+            password: "56987"
+        }
+    ];
+
+    const adminLoginForm = document.getElementById("adminLoginForm");
+    const errorMessage = document.getElementById("error-message");
+    const loginButton = adminLoginForm.querySelector('input[type="submit"]');
+
+    adminLoginForm.addEventListener("submit", function (event) {
+        event.preventDefault();
+
+        errorMessage.classList.remove("visible");
+        errorMessage.textContent = "";
+
+        const adminName = document.getElementById("adminName").value.trim();
+        const airlineName = document.getElementById("airlineName").value.trim();
+        const username = document.getElementById("adminUsername").value.trim();
+        const password = document.getElementById("adminPassword").value;
+
+        const validAdmin = credentials.find(admin =>
+            admin.adminName === adminName &&
+            admin.airlineName.toLowerCase() === airlineName.toLowerCase() &&
+            admin.username === username &&
+            admin.password === password
+        );
+
+        if (validAdmin) {
+            loginButton.disabled = true;
+            loginButton.value = "Login successful...";
+
+            window.location.href = "admin-dashboard.html";
+        } else {
+            errorMessage.textContent =
+                "Invalid credentials! Please check all four fields.";
+            errorMessage.classList.add("visible");
+        }
+    });
+
+
+    </script>
+</body>
+
+</html>

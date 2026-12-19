@@ -1,0 +1,1707 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DreamSky Airlines - Admin Dashboard</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f3f6fc;
+            color: #17233d;
+        }
+
+        header {
+            background: #101d3a;
+            color: white;
+            padding: 22px 30px;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 24px;
+        }
+
+        nav {
+            background: white;
+            padding: 15px 25px;
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            border-bottom: 1px solid #ddd;
+        }
+
+        nav button {
+            padding: 11px 16px;
+            border: none;
+            border-radius: 7px;
+            background: #e9efff;
+            color: #2149bd;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        nav button:hover,
+        nav button.active {
+            background: #2149bd;
+            color: white;
+        }
+
+        main {
+            padding: 25px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .card,
+        .panel {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px #17233d0b;
+        }
+
+        .card p {
+            color: #71809b;
+            margin: 0;
+        }
+
+        .card h2 {
+            font-size: 30px;
+            margin: 14px 0 0;
+        }
+
+        .panel {
+            margin-bottom: 22px;
+            overflow-x: auto;
+        }
+
+        .panel h2 {
+            margin-top: 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        th,
+        td {
+            padding: 13px;
+            text-align: left;
+            border-bottom: 1px solid #e8edf5;
+        }
+
+        th {
+            color: #71809b;
+            font-size: 12px;
+            text-transform: uppercase;
+        }
+
+        .status {
+            color: #2149bd;
+            font-size: 14px;
+        }
+
+        .flight-toolbar {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin: 18px 0;
+        }
+
+        .flight-toolbar input {
+            flex: 1;
+            min-width: 220px;
+        }
+
+        input {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #ccd5e5;
+            border-radius: 6px;
+            font: inherit;
+        }
+
+        .flight-form-grid {
+
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 14px;
+            margin-bottom: 16px;
+        }
+
+        .flight-form-grid label {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            font-size: 14px;
+            font-weight: bold;
+
+        }
+
+        .primary-btn,
+        .secondary-btn,
+        .action-btn {
+            padding: 10px 14px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .primary-btn {
+            background: #f2b705;
+            color: #101d3a;
+        }
+
+        .secondary-btn {
+            background: #e9efff;
+            color: #2149bd;
+        }
+
+        .edit-btn {
+            background: #e9efff;
+            color: #2149bd;
+        }
+
+        .delete-btn {
+            background: #fde8e8;
+            color: #b42332;
+        }
+
+        .action-btn {
+            margin: 3px;
+            padding: 7px 10px;
+        }
+
+        #flightForm {
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid #e8edf5;
+        }
+
+        #flightForm h3 {
+            margin-top: 0;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        @media (max-width: 600px) {
+            main {
+                padding: 14px;
+            }
+
+            header {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>✈ DreamSky Airlines</h1>
+        <p>Administrator Dashboard</p>
+    </header>
+
+    <nav>
+        <button class="active" onclick="showSection('overview', this)">
+            Overview
+        </button>
+        <button onclick="showSection('flights', this)">
+            Manage Flights
+        </button>
+        <button onclick="showSection('customers', this)">
+            Customers
+        </button>
+        <button onclick="showSection('bookings', this)">
+            Bookings
+        </button>
+        <button onclick="showSection('analytics', this)">
+            Revenue & Statistics
+        </button>
+    </nav>
+
+
+    <main>
+
+        <!-- DASHBOARD OVERVIEW -->
+        <section id="overview">
+            <h2>Dashboard Overview</h2>
+
+            <div class="stats">
+                <div class="card">
+                    <p>Total Flights</p>
+                    <h2 id="flightCount">—</h2>
+                </div>
+
+                <div class="card">
+                    <p>Total Customers</p>
+                    <h2 id="customerCount">—</h2>
+                </div>
+
+                <div class="card">
+                    <p>Total Bookings</p>
+                    <h2 id="bookingCount">—</h2>
+                </div>
+            </div>
+
+            <div class="panel">
+                <h2>Recent Bookings</h2>
+                <p id="bookingStatus" class="status">Loading bookings...</p>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Ticket ID</th>
+                            <th>Passenger</th>
+                            <th>Flight</th>
+                            <th>Fare</th>
+                        </tr>
+                    </thead>
+                    <tbody id="recentBookings"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- MANAGE FLIGHTS -->
+        <section id="flights" hidden>
+
+            <div class="panel">
+                <h2>Manage Flights</h2>
+                <p id="flightMessage" class="status" role="status">
+                    Click Manage Flights to load flights.
+                </p>
+
+                <div class="flight-toolbar">
+                    <input type="search" id="flightSearch" placeholder="Search flight, ID, departure or arrival">
+
+                    <button type="button" class="primary-btn" onclick="openFlightForm()">
+                        + Add Flight
+                    </button>
+
+                    <button type="button" class="secondary-btn" onclick="loadFlights()">
+                        Refresh
+                    </button>
+                </div>
+
+                <!-- ADD / EDIT FORM -->
+                <form id="flightForm" hidden>
+                    <h3 id="flightFormTitle">Add Flight</h3>
+
+                    <input type="hidden" id="flightId">
+
+                    <div class="flight-form-grid">
+                        <label>
+                            Flight ID
+                            <input id="flightIdInput" type="number" min="1" step="1" placeholder="e.g. 456988" required>
+                        </label>
+                        <label>
+                            Flight Name
+                            <input id="flightName" required>
+                        </label>
+
+                        <label>
+                            Departure
+                            <input id="flightDeparture" required>
+                        </label>
+
+                        <label>
+                            Arrival
+                            <input id="flightArrival" required>
+                        </label>
+
+                        <label>
+                            Flight Date
+                            <input id="flightDate" type="date" required>
+                        </label>
+
+                        <label>
+                            Duration (hours)
+                            <input id="flightDuration" type="number" min="1" step="1" required>
+                        </label>
+
+                        <label>
+                            Seat / Class
+                            <input id="flightSeat" placeholder="e.g. Economy" required>
+                        </label>
+
+                        <label>
+                            Fare (₹)
+                            <input id="flightFare" type="number" min="0" step="0.01" required>
+                        </label>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="primary-btn" id="saveFlightButton">
+                            Save Flight
+                        </button>
+
+                        <button type="button" class="secondary-btn" onclick="closeFlightForm()">
+                            Cancel
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- FLIGHT TABLE -->
+            <div class="panel">
+                <h2>Flight List</h2>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Flight</th>
+                            <th>Departure</th>
+                            <th>Arrival</th>
+                            <th>Date</th>
+                            <th>Duration</th>
+                            <th>Seat / Class</th>
+                            <th>Fare</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="flightsTable">
+                        <tr>
+                            <td colspan="9">Open Manage Flights to load data.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- CUSTOMERS -->
+        <section id="customers" hidden>
+
+            <div class="panel">
+                <h2>Manage Customers</h2>
+
+                <p id="customerMessage" class="status">
+                    Loading customers...
+                </p>
+
+                <div class="flight-toolbar">
+                    <input type="search" id="customerSearch"
+                        placeholder="Search by customer ID, name or contact number">
+
+                    <button type="button" class="secondary-btn" onclick="loadCustomers()">
+                        Refresh
+                    </button>
+                </div>
+            </div>
+
+            <div class="panel">
+                <h2>Registered Customers</h2>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Customer ID</th>
+                            <th>First Name</th>
+                            <th>Last Name</th>
+                            <th>Gender</th>
+                            <th>Date of Birth</th>
+                            <th>Contact</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="customersTable">
+                        <tr>
+                            <td colspan="7">Loading customers...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="panel" id="customerDetailsPanel" hidden>
+                <h2>Customer Details</h2>
+                <div id="customerDetails"></div>
+
+                <button type="button" class="secondary-btn" onclick="closeCustomerDetails()">
+                    Close Details
+                </button>
+            </div>
+
+        </section>
+
+        <!-- BOOKINGS -->
+        <section id="bookings" hidden>
+
+            <div class="panel">
+                <h2>Manage Bookings</h2>
+
+                <p id="bookingMessage" class="status">
+                    Loading bookings...
+                </p>
+
+                <div class="flight-toolbar">
+                    <input type="search" id="bookingSearch"
+                        placeholder="Search by ticket ID, passenger, flight or customer ID">
+
+                    <button type="button" class="secondary-btn" onclick="loadBookings()">
+                        Refresh
+                    </button>
+                </div>
+            </div>
+
+            <div class="panel">
+                <h2>All Ticket Bookings</h2>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Ticket ID</th>
+                            <th>Flight ID</th>
+                            <th>Flight Name</th>
+                            <th>Customer ID</th>
+                            <th>Passenger Name</th>
+                            <th>Departure</th>
+                            <th>Arrival</th>
+                            <th>Fare (₹)</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="bookingsTable">
+                        <tr>
+                            <td colspan="9">Loading bookings...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="panel" id="bookingDetailsPanel" hidden>
+                <h2>Ticket Details</h2>
+                <div id="bookingDetails"></div>
+
+                <button type="button" class="secondary-btn" onclick="closeBookingDetails()">
+                    Close Details
+                </button>
+            </div>
+
+        </section>
+        <!-- REVENUE AND STATISTICS -->
+        <section id="analytics" hidden>
+
+            <h2>Revenue & Statistics</h2>
+
+            <div class="stats">
+                <div class="card">
+                    <p>Total Revenue</p>
+                    <h2 id="totalRevenue">₹0</h2>
+                </div>
+
+                <div class="card">
+                    <p>Total Passengers</p>
+                    <h2 id="totalPassengers">0</h2>
+                </div>
+
+                <div class="card">
+                    <p>Flights Available</p>
+                    <h2 id="analyticsFlightCount">0</h2>
+                </div>
+
+                <div class="card">
+                    <p>Average Fare per Booking</p>
+                    <h2 id="averageFare">₹0</h2>
+                </div>
+            </div>
+
+            <div class="panel">
+                <h2>Revenue by Flight</h2>
+                <div id="revenueChart"></div>
+            </div>
+
+            <div class="panel">
+                <h2>Passenger Count by Flight</h2>
+                <div id="passengerChart"></div>
+            </div>
+
+            <div class="panel">
+                <h2>Flight Performance Details</h2>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Flight ID</th>
+                            <th>Flight Name</th>
+                            <th>Passengers</th>
+                            <th>Total Revenue</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="analyticsTable">
+                        <tr>
+                            <td colspan="4">Loading statistics...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <button class="secondary-btn" onclick="loadAnalytics()">
+                Refresh Statistics
+            </button>
+
+        </section>
+    </main>
+
+    <script>
+        const API = "http://localhost:8080/api";
+
+        let allAdminFlights = [];
+        let flightsLoaded = false;
+
+        /* ---------------- NAVIGATION ---------------- */
+
+        
+function showSection(sectionId, clickedButton) {
+
+    // Show only the selected section
+    ["overview", "flights", "customers", "bookings", "analytics"]
+        .forEach(id => {
+            document.getElementById(id).hidden = id !== sectionId;
+        });
+
+    // Update active navigation button
+    document.querySelectorAll("nav button").forEach(button => {
+        button.classList.remove("active");
+    });
+
+    if (clickedButton) {
+        clickedButton.classList.add("active");
+    }
+
+    // Load selected section data
+    if (sectionId === "overview") {
+        loadDashboard();
+    }
+
+    if (sectionId === "flights") {
+        loadFlights();
+    }
+
+    if (sectionId === "customers") {
+        loadCustomers();
+    }
+
+    if (sectionId === "bookings") {
+        loadBookings();
+    }
+
+    if (sectionId === "analytics") {
+        loadAnalytics();
+    }
+}
+
+
+        /* ---------------- COMMON HELPERS ---------------- */
+
+        function escapeHTML(value) {
+            return String(value ?? "").replace(/[&<>"']/g, character => ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#39;"
+            })[character]);
+        }
+
+        function flightValue(flight, ...keys) {
+            for (const key of keys) {
+                if (flight[key] !== undefined && flight[key] !== null) {
+                    return flight[key];
+                }
+            }
+            return "";
+        }
+
+        function flightIdOf(flight) {
+            return flightValue(
+                flight, "flightId", "flight_id", "Flight_id", "id"
+            );
+        }
+
+        function flightMessage(message) {
+            document.getElementById("flightMessage").textContent = message;
+        }
+
+        function flightNameOf(flight) {
+            return flightValue(
+                flight, "flightname", "flightName", "flight_name", "Flight_name"
+            );
+        }
+
+        function flightDateOf(flight) {
+            return String(flightValue(
+                flight, "dateOfFlight", "date_of_flight", "Date_of_Flight"
+            )).substring(0, 10);
+        }
+
+        /* ---------------- DASHBOARD OVERVIEW ---------------- */
+
+        async function loadDashboard() {
+            try {
+                const response = await fetch(`${API}/flights`);
+                if (!response.ok) throw new Error("Flight API failed");
+
+                const flights = await response.json();
+
+                document.getElementById("flightCount").textContent =
+                    Array.isArray(flights) ? flights.length : "—";
+            } catch (error) {
+                document.getElementById("flightCount").textContent = "Error";
+                console.error("Flights:", error);
+            }
+
+            try {
+                const response = await fetch(`${API}/customers`);
+                if (!response.ok) throw new Error("Customer API failed");
+
+                const customers = await response.json();
+
+                document.getElementById("customerCount").textContent =
+                    Array.isArray(customers) ? customers.length : "—";
+            } catch (error) {
+                document.getElementById("customerCount").textContent = "Error";
+                console.error("Customers:", error);
+            }
+
+            try {
+                const response = await fetch(`${API}/ticketbooking`);
+                if (!response.ok) throw new Error("Booking API failed");
+
+                const bookings = await response.json();
+
+                document.getElementById("bookingCount").textContent =
+                    Array.isArray(bookings) ? bookings.length : "—";
+
+                const tbody = document.getElementById("recentBookings");
+
+                if (!Array.isArray(bookings) || bookings.length === 0) {
+                    tbody.innerHTML =
+                        '<tr><td colspan="4">No bookings found.</td></tr>';
+                } else {
+                    tbody.innerHTML = bookings.slice(-5).reverse().map(b => {
+                        const passenger = [
+                            b.firstName ?? b.First_Name ?? "",
+                            b.lastName ?? b.Last_Name ?? ""
+                        ].filter(Boolean).join(" ") || "—";
+
+                        const ticketId = b.ticketId ?? b.Ticket_id ?? "—";
+                        const flight = b.flightname ?? b.Flight_Name ?? "—";
+                        const fare = b.fare ?? b.Fare ?? "—";
+
+                        return `
+                    <tr>
+                        <td>${escapeHTML(ticketId)}</td>
+                        <td>${escapeHTML(passenger)}</td>
+                        <td>${escapeHTML(flight)}</td>
+                        <td>${escapeHTML(fare)}</td>
+                    </tr>`;
+                    }).join("");
+                }
+
+                document.getElementById("bookingStatus").textContent =
+                    "Booking data loaded.";
+            } catch (error) {
+                document.getElementById("bookingStatus").textContent =
+                    "Could not load bookings. Check the backend.";
+                console.error("Bookings:", error);
+            }
+        }
+
+        /* ---------------- LOAD FLIGHTS ---------------- */
+
+        async function loadFlights() {
+            flightMessage("Loading flights...");
+
+            const tbody = document.getElementById("flightsTable");
+            tbody.innerHTML =
+                '<tr><td colspan="9">Loading flights...</td></tr>';
+
+            try {
+                const response = await fetch(`${API}/flights`);
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+
+                const data = await response.json();
+
+                if (!Array.isArray(data)) {
+                    throw new Error("Expected a JSON array from /api/flights.");
+                }
+
+                allAdminFlights = data;
+                flightsLoaded = true;
+
+                renderFlights();
+
+                flightMessage(`${data.length} flight(s) loaded.`);
+                document.getElementById("flightCount").textContent = data.length;
+
+            } catch (error) {
+                console.error("Load flights:", error);
+
+                flightMessage(
+                    "Could not load flights. Check that Spring Boot is running."
+                );
+
+                tbody.innerHTML =
+                    '<tr><td colspan="9">Unable to load flights.</td></tr>';
+            }
+        }
+
+        /* ---------------- SEARCH AND DISPLAY ---------------- */
+
+        function renderFlights() {
+            const tbody = document.getElementById("flightsTable");
+            const search = document.getElementById("flightSearch")
+                .value.trim().toLowerCase();
+
+            const filtered = allAdminFlights.filter(flight => {
+                const searchable = [
+                    flightIdOf(flight),
+                    flightNameOf(flight),
+                    flightValue(flight, "departure", "Departure"),
+                    flightValue(flight, "arrival", "Arrival"),
+                    flightDateOf(flight),
+                    flightValue(flight, "seat", "SEAT", "seatClass"),
+                    flightValue(flight, "duration", "Duration")
+                ].join(" ").toLowerCase();
+
+                return searchable.includes(search);
+            });
+
+            if (!filtered.length) {
+                tbody.innerHTML =
+                    '<tr><td colspan="9">No matching flights found.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(flight => {
+                const id = flightIdOf(flight);
+                const name = flightNameOf(flight);
+                const departure = flightValue(flight, "departure", "Departure");
+                const arrival = flightValue(flight, "arrival", "Arrival");
+                const date = flightDateOf(flight);
+                const duration = flightValue(flight, "duration", "Duration");
+                const seat = flightValue(flight, "seat", "SEAT", "seatClass");
+                const fare = flightValue(flight, "fare", "Fare");
+
+                const encodedId = encodeURIComponent(String(id));
+
+                return `
+            <tr>
+                <td>${escapeHTML(id || "—")}</td>
+                <td>${escapeHTML(name || "—")}</td>
+                <td>${escapeHTML(departure || "—")}</td>
+                <td>${escapeHTML(arrival || "—")}</td>
+                <td>${escapeHTML(date || "—")}</td>
+                <td>${escapeHTML(duration || "—")}</td>
+                <td>${escapeHTML(seat || "—")}</td>
+                <td>₹${escapeHTML(fare || "0")}</td>
+                <td>
+                    <button
+                        type="button"
+                        class="action-btn edit-btn"
+                        onclick="editFlight('${encodedId}')">
+                        Edit
+                    </button>
+
+                    <button
+                        type="button"
+                        class="action-btn delete-btn"
+                        onclick="deleteFlight('${encodedId}')">
+                        Delete
+                    </button>
+                </td>
+            </tr>`;
+            }).join("");
+        }
+
+        document.getElementById("flightSearch")
+            .addEventListener("input", renderFlights);
+
+        /* ---------------- ADD FLIGHT FORM ---------------- */
+
+        function openFlightForm() {
+            document.getElementById("flightForm").reset();
+            document.getElementById("flightId").value = "";
+            document.getElementById("flightFormTitle").textContent = "Add Flight";
+            document.getElementById("saveFlightButton").textContent = "Save Flight";
+            document.getElementById("flightForm").hidden = false;
+
+            document.getElementById("flightForm").scrollIntoView({
+                behavior: "smooth",
+                block: "start"
+            });
+        }
+
+        function closeFlightForm() {
+            document.getElementById("flightForm").hidden = true;
+            document.getElementById("flightForm").reset();
+            document.getElementById("flightId").value = "";
+        }
+
+        /* ---------------- EDIT FLIGHT ---------------- */
+
+        function editFlight(encodedId) {
+            const id = decodeURIComponent(encodedId);
+
+            const flight = allAdminFlights.find(item =>
+                String(flightIdOf(item)) === id
+            );
+
+            if (!flight) {
+                flightMessage("Flight not found. Refresh and try again.");
+                return;
+            }
+            F
+            document.getElementById("flightId").value = id;
+            document.getElementById("flightName").value = flightNameOf(flight);
+            document.getElementById("flightDeparture").value =
+                flightValue(flight, "departure", "Departure");
+            document.getElementById("flightArrival").value =
+                flightValue(flight, "arrival", "Arrival");
+            document.getElementById("flightDate").value = flightDateOf(flight);
+            document.getElementById("flightDuration").value =
+                flightValue(flight, "duration", "Duration");
+            document.getElementById("flightSeat").value =
+                flightValue(flight, "seat", "SEAT", "seatClass");
+            document.getElementById("flightFare").value =
+                flightValue(flight, "fare", "Fare");
+
+            document.getElementById("flightFormTitle").textContent =
+                `Edit Flight #${id}`;
+
+            document.getElementById("saveFlightButton").textContent =
+                "Update Flight";
+
+            document.getElementById("flightForm").hidden = false;
+
+            document.getElementById("flightForm").scrollIntoView({
+                behavior: "smooth",
+                block: "start"
+            });
+        }
+
+        /* SAVE FLIGHT  */
+
+        async function saveFlight(event) {
+            event.preventDefault();
+
+            const id = document.getElementById("flightId").value;
+
+            /*
+              These property names and REST routes must match your
+              actual Java Flight entity and controller.
+            */
+            const flight = {
+                flightId: id
+                    ? Number(id)
+                    : Number(document.getElementById("flightIdInput").value),
+                flightName: document.getElementById("flightName").value.trim(),
+                departure: document.getElementById("flightDeparture").value.trim(),
+                arrival: document.getElementById("flightArrival").value.trim(),
+                dateOfFlight: document.getElementById("flightDate").value,
+                duration: parseInt(
+                    document.getElementById("flightDuration").value,
+                    10
+                ),
+                seat: document.getElementById("flightSeat").value.trim(),
+                fare: Number(document.getElementById("flightFare").value)
+            };
+
+            const url = id
+                ? `${API}/flights/${encodeURIComponent(id)}`
+                : `${API}/flights`;
+
+            const method = id ? "PUT" : "POST";
+            const saveButton = document.getElementById("saveFlightButton");
+
+            saveButton.disabled = true;
+            flightMessage(id ? "Updating flight..." : "Adding flight...");
+
+            try {
+                const response = await fetch(url, {
+                    method,
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(flight)
+                });
+
+                if (!response.ok) {
+                    const details = await response.text();
+
+                    throw new Error(
+                        `HTTP ${response.status}${details ? ": " + details : ""}`
+                    );
+                }
+
+                closeFlightForm();
+
+                await loadFlights();
+                await loadDashboard();
+
+                flightMessage(id
+                    ? "Flight updated successfully."
+                    : "Flight added successfully."
+                );
+
+            } catch (error) {
+                console.error("Save flight:", error);
+
+                flightMessage(
+                    "Could not save flight. " + error.message
+                );
+            } finally {
+                saveButton.disabled = false;
+            }
+        }
+
+        document.getElementById("flightForm")
+            .addEventListener("submit", saveFlight);
+
+        /* ---------------- DELETE FLIGHT ---------------- */
+
+        async function deleteFlight(encodedId) {
+            const id = decodeURIComponent(encodedId);
+
+            if (!confirm(
+                `Are you sure you want to delete flight ${id}?`
+            )) {
+                return;
+            }
+
+            flightMessage(`Deleting flight ${id}...`);
+
+            try {
+                const response = await fetch(
+                    `${API}/flights/${encodeURIComponent(id)}`,
+                    {
+                        method: "DELETE"
+                    }
+                );
+
+                if (!response.ok) {
+                    const details = await response.text();
+
+                    throw new Error(
+                        `HTTP ${response.status}${details ? ": " + details : ""}`
+                    );
+                }
+
+                await loadFlights();
+                await loadDashboard();
+
+                flightMessage(`Flight ${id} deleted successfully.`);
+
+            } catch (error) {
+                console.error("Delete flight:", error);
+
+                flightMessage(
+                    "Could not delete flight. " + error.message
+                );
+            }
+        }
+
+        /* INITIAL LOAD  */
+
+        /*  CUSTOMERS MANAGEMENT  */
+
+        let allCustomers = [];
+
+        async function loadCustomers() {
+
+            const tbody = document.getElementById("customersTable");
+
+            document.getElementById("customerMessage").textContent =
+                "Loading customers...";
+
+            tbody.innerHTML =
+                '<tr><td colspan="7">Loading customers...</td></tr>';
+
+            try {
+
+                const response = await fetch(`${API}/customers`);
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+
+                const customers = await response.json();
+
+                if (!Array.isArray(customers)) {
+                    throw new Error("Invalid customer data.");
+                }
+
+                allCustomers = customers;
+
+                renderCustomers();
+
+                document.getElementById("customerMessage").textContent =
+                    `${customers.length} registered customer(s) found.`;
+
+                document.getElementById("customerCount").textContent =
+                    customers.length;
+
+            } catch (error) {
+
+                console.error("Customer loading error:", error);
+
+                document.getElementById("customerMessage").textContent =
+                    "Could not load customers. Check the backend.";
+
+                tbody.innerHTML =
+                    '<tr><td colspan="7">Unable to load customers.</td></tr>';
+            }
+        }
+
+
+        /* DISPLAY CUSTOMERS */
+
+        function renderCustomers() {
+
+            const tbody = document.getElementById("customersTable");
+
+            const search = document.getElementById("customerSearch")
+                .value.trim().toLowerCase();
+
+            const filtered = allCustomers.filter(customer => {
+
+                const searchable = [
+                    customer.customerId,
+                    customer.firstName,
+                    customer.lastName,
+                    customer.contact
+                ].join(" ").toLowerCase();
+
+                return searchable.includes(search);
+            });
+
+            if (filtered.length === 0) {
+
+                tbody.innerHTML =
+                    '<tr><td colspan="7">No matching customers found.</td></tr>';
+
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(customer => {
+
+                const id = customer.customerId;
+
+                return `
+            <tr>
+                <td>${escapeHTML(id)}</td>
+                <td>${escapeHTML(customer.firstName)}</td>
+                <td>${escapeHTML(customer.lastName)}</td>
+                <td>${escapeHTML(customer.gender)}</td>
+                <td>${escapeHTML(customer.dob)}</td>
+                <td>${escapeHTML(customer.contact)}</td>
+
+                <td>
+                    <button
+                        type="button"
+                        class="action-btn edit-btn"
+                        onclick="viewCustomer(${Number(id)})">
+                        View
+                    </button>
+
+                    <button
+                        type="button"
+                        class="action-btn delete-btn"
+                        onclick="deleteCustomer(${Number(id)})">
+                        Delete
+                    </button>
+                </td>
+            </tr>
+        `;
+
+            }).join("");
+        }
+
+
+        /* SEARCH CUSTOMERS */
+
+        document.getElementById("customerSearch")
+            .addEventListener("input", renderCustomers);
+
+
+        /* VIEW CUSTOMER DETAILS */
+
+        function viewCustomer(id) {
+
+            const customer = allCustomers.find(
+                item => Number(item.customerId) === Number(id)
+            );
+
+            if (!customer) {
+                return;
+            }
+
+            const details = document.getElementById("customerDetails");
+
+            details.innerHTML = `
+        <p><strong>Customer ID:</strong>
+            ${escapeHTML(customer.customerId)}</p>
+
+        <p><strong>First Name:</strong>
+            ${escapeHTML(customer.firstName)}</p>
+
+        <p><strong>Last Name:</strong>
+            ${escapeHTML(customer.lastName)}</p>
+
+        <p><strong>Gender:</strong>
+            ${escapeHTML(customer.gender)}</p>
+
+        <p><strong>Date of Birth:</strong>
+            ${escapeHTML(customer.dob)}</p>
+
+        <p><strong>Contact:</strong>
+            ${escapeHTML(customer.contact)}</p>
+
+        <p><strong>Passport Number:</strong>
+            ${escapeHTML(customer.passportNo)}</p>
+
+        <p><strong>National ID:</strong>
+            ${escapeHTML(customer.nationalId)}</p>
+    `;
+
+            document.getElementById("customerDetailsPanel").hidden = false;
+
+            document.getElementById("customerDetailsPanel").scrollIntoView({
+                behavior: "smooth"
+            });
+        }
+
+
+        /* CLOSE CUSTOMER DETAILS */
+
+        function closeCustomerDetails() {
+            document.getElementById("customerDetailsPanel").hidden = true;
+        }
+
+
+        /* DELETE CUSTOMER */
+
+        async function deleteCustomer(id) {
+
+            const confirmed = confirm(
+                `Are you sure you want to delete customer ${id}?`
+            );
+
+            if (!confirmed) {
+                return;
+            }
+
+            try {
+
+                const response = await fetch(
+                    `${API}/customers/${id}`,
+                    {
+                        method: "DELETE"
+                    }
+                );
+
+                if (!response.ok) {
+
+                    const errorData = await response.json().catch(() => ({}));
+
+                    throw new Error(
+                        errorData.message || `HTTP ${response.status}`
+                    );
+                }
+
+                closeCustomerDetails();
+
+                await loadCustomers();
+
+                document.getElementById("customerMessage").textContent =
+                    `Customer ${id} deleted successfully.`;
+
+                await loadDashboard();
+
+            } catch (error) {
+
+                console.error("Customer deletion error:", error);
+
+                alert("Could not delete customer: " + error.message);
+            }
+        }
+        /*  BOOKINGS MANAGEMENT  */
+
+        let allBookings = [];
+
+
+        /* LOAD ALL BOOKINGS */
+
+        async function loadBookings() {
+
+            const tbody = document.getElementById("bookingsTable");
+
+            document.getElementById("bookingMessage").textContent =
+                "Loading bookings...";
+
+            tbody.innerHTML =
+                '<tr><td colspan="9">Loading bookings...</td></tr>';
+
+            try {
+
+                const response = await fetch(`${API}/ticketbooking`);
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+
+                const bookings = await response.json();
+
+                if (!Array.isArray(bookings)) {
+                    throw new Error("Invalid booking data.");
+                }
+
+                allBookings = bookings;
+
+                renderBookings();
+
+                document.getElementById("bookingMessage").textContent =
+                    `${bookings.length} booking(s) found.`;
+
+                document.getElementById("bookingCount").textContent =
+                    bookings.length;
+
+            } catch (error) {
+
+                console.error("Booking loading error:", error);
+
+                document.getElementById("bookingMessage").textContent =
+                    "Could not load bookings. Check the backend.";
+
+                tbody.innerHTML =
+                    '<tr><td colspan="9">Unable to load bookings.</td></tr>';
+            }
+        }
+
+
+        /* DISPLAY BOOKINGS */
+
+        function renderBookings() {
+
+            const tbody = document.getElementById("bookingsTable");
+
+            const search = document.getElementById("bookingSearch")
+                .value.trim().toLowerCase();
+
+            const filtered = allBookings.filter(booking => {
+
+                const searchable = [
+                    booking.ticketId,
+                    booking.flightId,
+                    booking.flightname,
+                    booking.flightName,
+                    booking.customerId,
+                    booking.firstName,
+                    booking.lastName,
+                    booking.departure,
+                    booking.arrival
+                ].join(" ").toLowerCase();
+
+                return searchable.includes(search);
+            });
+
+            if (filtered.length === 0) {
+
+                tbody.innerHTML =
+                    '<tr><td colspan="9">No matching bookings found.</td></tr>';
+
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(booking => {
+
+                const id = Number(booking.ticketId);
+
+                return `
+            <tr>
+                <td>${escapeHTML(booking.ticketId)}</td>
+                <td>${escapeHTML(booking.flightId)}</td>
+                <td>${escapeHTML(
+                    booking.flightname ?? booking.flightName ?? "—"
+                )}</td>
+                <td>${escapeHTML(booking.customerId)}</td>
+                <td>${escapeHTML(
+                    `${booking.firstName ?? ""} ${booking.lastName ?? ""}`
+                )}</td>
+                <td>${escapeHTML(booking.departure)}</td>
+                <td>${escapeHTML(booking.arrival)}</td>
+                <td>₹${escapeHTML(booking.fare)}</td>
+
+                <td>
+                    <button
+                        type="button"
+                        class="edit-btn"
+                        onclick="viewBooking(${id})">
+                        View
+                    </button>
+
+                    <button
+                        type="button"
+                        class="delete-btn"
+                        onclick="deleteBooking(${id})">
+                        Delete
+                    </button>
+                </td>
+            </tr>
+        `;
+
+            }).join("");
+        }
+
+
+        /* SEARCH BOOKINGS */
+
+        document.getElementById("bookingSearch")
+            .addEventListener("input", renderBookings);
+
+
+        /* VIEW BOOKING DETAILS */
+
+        function viewBooking(id) {
+
+            const booking = allBookings.find(
+                item => Number(item.ticketId) === Number(id)
+            );
+
+            if (!booking) {
+                return;
+            }
+
+            document.getElementById("bookingDetails").innerHTML = `
+
+        <p><strong>Ticket ID:</strong>
+            ${escapeHTML(booking.ticketId)}</p>
+
+        <p><strong>Flight ID:</strong>
+            ${escapeHTML(booking.flightId)}</p>
+
+        <p><strong>Flight Name:</strong>
+            ${escapeHTML(booking.flightname ?? booking.flightName)}</p>
+
+        <p><strong>Customer ID:</strong>
+            ${escapeHTML(booking.customerId)}</p>
+
+        <p><strong>Passenger First Name:</strong>
+            ${escapeHTML(booking.firstName)}</p>
+
+        <p><strong>Passenger Last Name:</strong>
+            ${escapeHTML(booking.lastName)}</p>
+
+        <p><strong>Departure:</strong>
+            ${escapeHTML(booking.departure)}</p>
+
+        <p><strong>Arrival:</strong>
+            ${escapeHTML(booking.arrival)}</p>
+
+        <p><strong>Fare:</strong>
+            ₹${escapeHTML(booking.fare)}</p>
+    `;
+
+            document.getElementById("bookingDetailsPanel").hidden = false;
+
+            document.getElementById("bookingDetailsPanel").scrollIntoView({
+                behavior: "smooth"
+            });
+        }
+
+
+        /* CLOSE BOOKING DETAILS */
+
+        function closeBookingDetails() {
+            document.getElementById("bookingDetailsPanel").hidden = true;
+        }
+
+
+        /* DELETE BOOKING */
+
+        async function deleteBooking(id) {
+
+            const confirmed = confirm(
+                `Are you sure you want to delete ticket ${id}?`
+            );
+
+            if (!confirmed) {
+                return;
+            }
+
+            try {
+
+                const response = await fetch(
+                    `${API}/ticketbooking/${id}`,
+                    {
+                        method: "DELETE"
+                    }
+                );
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+
+                closeBookingDetails();
+
+                await loadBookings();
+
+                document.getElementById("bookingMessage").textContent =
+                    `Ticket ${id} deleted successfully.`;
+
+                await loadDashboard();
+
+            } catch (error) {
+
+                console.error("Booking deletion error:", error);
+
+                alert("Could not delete booking: " + error.message);
+            }
+        }
+
+        /*  REVENUE AND STATISTICS  */
+
+        async function loadAnalytics() {
+
+            try {
+                const [flightResponse, bookingResponse] = await Promise.all([
+                    fetch(`${API}/flights`),
+                    fetch(`${API}/ticketbooking`)
+                ]);
+
+                if (!flightResponse.ok || !bookingResponse.ok) {
+                    throw new Error("Could not retrieve API data.");
+                }
+
+                const flights = await flightResponse.json();
+                const bookings = await bookingResponse.json();
+
+                if (!Array.isArray(flights) || !Array.isArray(bookings)) {
+                    throw new Error("Invalid API response.");
+                }
+
+                const flightStats = {};
+
+                flights.forEach(flight => {
+                    const id = String(flight.flightId);
+
+                    flightStats[id] = {
+                        id: flight.flightId,
+                        name: flight.flightName || "Unnamed Flight",
+                        passengers: 0,
+                        revenue: 0
+                    };
+                });
+
+                let totalRevenue = 0;
+
+                bookings.forEach(booking => {
+
+                    const id = String(booking.flightId);
+                    const fare = Number(booking.fare) || 0;
+
+                    if (!flightStats[id]) {
+                        flightStats[id] = {
+                            id: booking.flightId,
+                            name: booking.flightname || booking.flightName || "Unknown Flight",
+                            passengers: 0,
+                            revenue: 0
+                        };
+                    }
+
+                    flightStats[id].passengers++;
+                    flightStats[id].revenue += fare;
+                    totalRevenue += fare;
+                });
+
+                const stats = Object.values(flightStats);
+                const totalPassengers = bookings.length;
+
+                const averageFare = totalPassengers
+                    ? totalRevenue / totalPassengers
+                    : 0;
+
+                document.getElementById("totalRevenue").textContent =
+                    formatRupees(totalRevenue);
+
+                document.getElementById("totalPassengers").textContent =
+                    totalPassengers;
+
+                document.getElementById("analyticsFlightCount").textContent =
+                    flights.length;
+
+                document.getElementById("averageFare").textContent =
+                    formatRupees(averageFare);
+
+                renderRevenueChart(stats);
+                renderPassengerChart(stats);
+                renderAnalyticsTable(stats);
+
+            } catch (error) {
+                console.error("Analytics error:", error);
+
+                document.getElementById("analyticsTable").innerHTML =
+                    `<tr><td colspan="4">
+                Could not load statistics: ${escapeHTML(error.message)}
+            </td></tr>`;
+            }
+        }
+
+
+        /* FORMAT RUPEES */
+
+        function formatRupees(amount) {
+            return "₹" + Number(amount).toLocaleString("en-IN", {
+                maximumFractionDigits: 2
+            });
+        }
+
+
+        /* REVENUE BAR CHART */
+
+        function renderRevenueChart(stats) {
+
+            const container = document.getElementById("revenueChart");
+
+            const maxRevenue = Math.max(
+                ...stats.map(item => item.revenue),
+                1
+            );
+
+            if (!stats.length) {
+                container.textContent = "No flight data available.";
+                return;
+            }
+
+            container.innerHTML = stats.map(item => {
+
+                const width = (item.revenue / maxRevenue) * 100;
+
+                return `
+            <div style="margin:18px 0;">
+                <div style="display:flex;justify-content:space-between;gap:10px;">
+                    <strong>${escapeHTML(item.name)}</strong>
+                    <strong>${formatRupees(item.revenue)}</strong>
+                </div>
+
+                <div style="background:#e9efff;height:18px;border-radius:10px;margin-top:7px;">
+                    <div style="
+                        background:#2149bd;
+                        height:18px;
+                        width:${width}%;
+                        border-radius:10px;">
+                    </div>
+                </div>
+            </div>
+        `;
+            }).join("");
+        }
+
+
+        /* PASSENGER BAR CHART */
+
+        function renderPassengerChart(stats) {
+
+            const container = document.getElementById("passengerChart");
+
+            const maxPassengers = Math.max(
+                ...stats.map(item => item.passengers),
+                1
+            );
+
+            if (!stats.length) {
+                container.textContent = "No flight data available.";
+                return;
+            }
+
+            container.innerHTML = stats.map(item => {
+
+                const width = (item.passengers / maxPassengers) * 100;
+
+                return `
+            <div style="margin:18px 0;">
+                <div style="display:flex;justify-content:space-between;gap:10px;">
+                    <strong>${escapeHTML(item.name)}</strong>
+                    <strong>${item.passengers} passengers</strong>
+                </div>
+
+                <div style="background:#e9efff;height:18px;border-radius:10px;margin-top:7px;">
+                    <div style="
+                        background:#f2b705;
+                        height:18px;
+                        width:${width}%;
+                        border-radius:10px;">
+                    </div>
+                </div>
+            </div>
+        `;
+            }).join("");
+        }
+
+
+        /* PERFORMANCE TABLE */
+
+        function renderAnalyticsTable(stats) {
+
+            const tbody = document.getElementById("analyticsTable");
+
+            if (!stats.length) {
+                tbody.innerHTML =
+                    '<tr><td colspan="4">No flight data found.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = stats.map(item => `
+        <tr>
+            <td>${escapeHTML(item.id)}</td>
+            <td>${escapeHTML(item.name)}</td>
+            <td>${item.passengers}</td>
+            <td>${formatRupees(item.revenue)}</td>
+        </tr>
+    `).join("");
+        }
+
+        loadDashboard();
+    </script>
+
+</body>
+
+</html>
