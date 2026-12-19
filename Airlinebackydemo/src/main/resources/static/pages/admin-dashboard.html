@@ -578,7 +578,7 @@
     </main>
 
     <script>
-        const API = "http://localhost:8080/api";
+        const API = "/api";
 
         let allAdminFlights = [];
         let flightsLoaded = false;
@@ -889,7 +889,7 @@ function showSection(sectionId, clickedButton) {
                 flightMessage("Flight not found. Refresh and try again.");
                 return;
             }
-            F
+
             document.getElementById("flightId").value = id;
             document.getElementById("flightName").value = flightNameOf(flight);
             document.getElementById("flightDeparture").value =
