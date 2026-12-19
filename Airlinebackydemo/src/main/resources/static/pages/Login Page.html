@@ -198,7 +198,7 @@
             loginButton.disabled = true;
             loginButton.value = "Logging in...";
             try {
-                const response = await fetch("http://localhost:8080/api/customers/login", {
+                const response = await fetch("/api/customers/login", {
                     method: "POST",
                     headers: {
                         "Content-Type": "application/json"

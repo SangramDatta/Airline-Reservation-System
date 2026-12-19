@@ -201,7 +201,7 @@
         <p id="message" class="message" role="status"></p><a class="link-button" href="flights.html">Back to Flights</a>
     </main>
     <script>
-        const API = "http://localhost:8080/api", params = new URLSearchParams(location.search), flightId = params.get("flightId");
+        const API = "/api", params = new URLSearchParams(location.search), flightId = params.get("flightId");
         const customerId = sessionStorage.getItem("loggedInCustomerId") || sessionStorage.getItem("customerId"), savedFirstName = sessionStorage.getItem("firstName") || "", savedLastName = sessionStorage.getItem("lastName") || "";
         let selectedFlight = null, selectedSeats = [];
         function value(obj, ...keys) { for (const key of keys) if (obj && obj[key] !== undefined && obj[key] !== null) return obj[key]; return "" }

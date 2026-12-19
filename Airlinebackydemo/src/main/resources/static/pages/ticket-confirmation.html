@@ -125,7 +125,7 @@
                 href="my-bookings.html">My Bookings</a><a class="link" href="flights.html">Back to Flights</a></div>
     </main>
     <script>
-        const API = "http://localhost:8080/api", params = new URLSearchParams(location.search), rawIds = params.get("ticketIds"), singleId = params.get("ticketId"), ticketIds = rawIds ? rawIds.split(",").map(s => s.trim()).filter(Boolean) : (singleId ? [singleId] : []);
+        const API = "/api", params = new URLSearchParams(location.search), rawIds = params.get("ticketIds"), singleId = params.get("ticketId"), ticketIds = rawIds ? rawIds.split(",").map(s => s.trim()).filter(Boolean) : (singleId ? [singleId] : []);
         function get(obj, ...keys) { for (const k of keys) if (obj && obj[k] !== undefined && obj[k] !== null && obj[k] !== "") return obj[k];
          return null }
         function addRow(container, label, value) { const p = document.createElement("p"), strong = document.createElement("span"), span = document.createElement("span");
